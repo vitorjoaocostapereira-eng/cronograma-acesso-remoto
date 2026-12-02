@@ -49,4 +49,6 @@ cp "$ICONES"/app_icon.ico flutter/windows/runner/resources/app_icon.ico
 cp "$ICONES"/AppIcon.icns flutter/macos/Runner/AppIcon.icns
 cp "$ICONES"/icon.svg flutter/assets/icon.svg
 echo "ok  ícones"
+python3 "$AQUI/portugues.py"
+python3 "$AQUI/instalador-windows.py"
 echo "Marca $NOME aplicada com o servidor $CRONOGRAMA_SERVIDOR"
