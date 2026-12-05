@@ -992,12 +992,13 @@ jobs:
             }
           - {
               target: aarch64-apple-darwin,
-              os: macos-15,
-              # extra-build-args: "--disable-flutter-texture-render", # disable this for mac, because we see a lot of users reporting flickering both on arm and x64, and we can not confirm if texture rendering has better performance if htere is no vram, https://github.com/rustdesk/rustdesk/issues/6296
+              # Cronograma: compilado numa máquina Intel (o GitHub quase nunca tem máquinas arm64 livres)
+              os: macos-26-intel,
               extra-build-args: "--screencapturekit",
               extra-cargo-features: ",screencapturekit",
               arch: aarch64,
               vcpkg-triplet: arm64-osx,
+              cross: aarch64-apple-darwin,
             }
     steps:
       - name: Export GitHub Actions cache environment variables
@@ -1153,6 +1154,7 @@ jobs:
 
       - name: Install vcpkg dependencies
         env:
+          VCPKG_DEFAULT_TRIPLET: ${{ matrix.job.vcpkg-triplet }}
           VCPKG_BINARY_SOURCES: ${{ steps.vcpkg-cache.outputs.binary-sources || 'clear' }}
         run: |
           if ! $VCPKG_ROOT/vcpkg \
@@ -1186,6 +1188,8 @@ jobs:
           rustc -V
 
       - name: Build rustdesk
+        env:
+          CRONOGRAMA_CROSS_TARGET: ${{ matrix.job.cross }}
         run: |
           if [ "${{ matrix.job.target }}" = "aarch64-apple-darwin" ]; then
             MIN_MACOS_VERSION="12.3"
@@ -1217,6 +1221,11 @@ jobs:
 
       - name: create unsigned dmg
         if: env.UPLOAD_ARTIFACT == 'true'
+        env:
+          # Certificado próprio da Cronograma: a mesma assinatura em todas as versões faz o Mac
+          # manter as permissões (Acessibilidade, Monitorização de entrada, Gravação de ecrã) ao atualizar.
+          CRONOGRAMA_MAC_P12: ${{ secrets.CRONOGRAMA_MAC_P12 }}
+          CRONOGRAMA_MAC_P12_SENHA: ${{ secrets.CRONOGRAMA_MAC_P12_SENHA }}
         run: |
           CREATE_DMG="$(command -v create-dmg)"
           CREATE_DMG="$(readlink -f "$CREATE_DMG")"
@@ -1225,7 +1234,24 @@ jobs:
           mv "$APP/RustDesk.app" "$APP/Cronograma.app"
           /usr/libexec/PlistBuddy -c "Set :CFBundleName Cronograma" "$APP/Cronograma.app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Cronograma" "$APP/Cronograma.app/Contents/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Cronograma" "$APP/Cronograma.app/Contents/Info.plist"
-          codesign --force --deep -s - "$APP/Cronograma.app"
+          if [ -n "$CRONOGRAMA_MAC_P12" ]; then
+            KC="$RUNNER_TEMP/cronograma.keychain-db"; KP="$(openssl rand -hex 16)"
+            echo "$CRONOGRAMA_MAC_P12" | base64 --decode > "$RUNNER_TEMP/cronograma.p12"
+            security create-keychain -p "$KP" "$KC"
+            security set-keychain-settings "$KC"
+            security unlock-keychain -p "$KP" "$KC"
+            security import "$RUNNER_TEMP/cronograma.p12" -k "$KC" -P "$CRONOGRAMA_MAC_P12_SENHA" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$KC" > /dev/null
+            rm -f "$RUNNER_TEMP/cronograma.p12"
+            ID="$(security find-identity -p codesigning "$KC" | awk '/Cronograma Acesso Remoto/{print $2; exit}')"
+            [ -n "$ID" ] || { echo "ERRO: certificado Cronograma não encontrado"; exit 1; }
+            codesign --force --deep --keychain "$KC" -s "$ID" "$APP/Cronograma.app"
+            codesign -d -r- "$APP/Cronograma.app"
+            security delete-keychain "$KC"
+          else
+            echo "AVISO: sem certificado Cronograma, assinatura provisória (as permissões do Mac perdem-se a cada versão)"
+            codesign --force --deep -s - "$APP/Cronograma.app"
+          fi
           create-dmg --volname "Cronograma" --icon "Cronograma.app" 200 190 --hide-extension "Cronograma.app" --window-size 800 400 --app-drop-link 600 185 cronograma-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg "$APP/Cronograma.app"
 
       - name: Upload unsigned macOS app
