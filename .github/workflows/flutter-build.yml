@@ -1242,6 +1242,7 @@ jobs:
             security unlock-keychain -p "$KP" "$KC"
             security import "$RUNNER_TEMP/cronograma.p12" -k "$KC" -P "$CRONOGRAMA_MAC_P12_SENHA" -T /usr/bin/codesign
             security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$KC" > /dev/null
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
             rm -f "$RUNNER_TEMP/cronograma.p12"
             ID="$(security find-identity -p codesigning "$KC" | awk '/Cronograma Acesso Remoto/{print $2; exit}')"
             [ -n "$ID" ] || { echo "ERRO: certificado Cronograma não encontrado"; exit 1; }
