@@ -7,6 +7,7 @@ set -euo pipefail
 : "${CRONOGRAMA_SERVIDOR:?Falta a variável CRONOGRAMA_SERVIDOR}"
 : "${CRONOGRAMA_CHAVE:?Falta a variável CRONOGRAMA_CHAVE}"
 NOME="${CRONOGRAMA_NOME:-Cronograma}"
+NOME_VISIVEL="Cronograma - Acesso Remoto App"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 ICONES="$AQUI/icones"
 
@@ -38,8 +39,8 @@ print("ok  servidor e chave em", f)
 PY
 
 # Windows: nome do programa e da janela
-substituir flutter/windows/runner/Runner.rc '"ProductName", "RustDesk"' "\"ProductName\", \"$NOME\""
-substituir flutter/windows/runner/Runner.rc '"FileDescription", "RustDesk Remote Desktop"' "\"FileDescription\", \"$NOME Acesso Remoto\""
+substituir flutter/windows/runner/Runner.rc '"ProductName", "RustDesk"' "\"ProductName\", \"$NOME_VISIVEL\""
+substituir flutter/windows/runner/Runner.rc '"FileDescription", "RustDesk Remote Desktop"' "\"FileDescription\", \"$NOME_VISIVEL\""
 substituir flutter/windows/runner/main.cpp 'std::wstring app_name = L"RustDesk";' "std::wstring app_name = L\"$NOME\";"
 
 # Ícones
@@ -51,4 +52,5 @@ cp "$ICONES"/icon.svg flutter/assets/icon.svg
 echo "ok  ícones"
 python3 "$AQUI/portugues.py"
 python3 "$AQUI/instalador-windows.py"
+python3 "$AQUI/aspeto.py"
 echo "Marca $NOME aplicada com o servidor $CRONOGRAMA_SERVIDOR"

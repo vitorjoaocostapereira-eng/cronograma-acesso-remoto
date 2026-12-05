@@ -16,6 +16,12 @@ EXATAS = {
     "Disconnected": "Desligado",
     "Tags": "Etiquetas",
     "Original": "Original",
+    # Janela principal (aspeto Cronograma, 5/12/2026)
+    "Your Desktop": "Este computador",
+    "desk_tip": "Para receber assistência, diga o ID e a palavra-passe ao técnico da Cronograma.",
+    "Control Remote Desktop": "Ligar a outro computador",
+    "Enter Remote ID": "Escreva o ID do outro computador",
+    "One-time Password": "Palavra-passe",
 }
 # Substituições dentro das traduções (ortografia atual e termos de Portugal)
 TROCAS = [

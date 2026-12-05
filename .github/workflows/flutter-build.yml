@@ -1252,7 +1252,7 @@ jobs:
             echo "AVISO: sem certificado Cronograma, assinatura provisória (as permissões do Mac perdem-se a cada versão)"
             codesign --force --deep -s - "$APP/Cronograma.app"
           fi
-          create-dmg --volname "Cronograma" --icon "Cronograma.app" 200 190 --hide-extension "Cronograma.app" --window-size 800 400 --app-drop-link 600 185 cronograma-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg "$APP/Cronograma.app"
+          create-dmg --volname "Cronograma - Acesso Remoto App" --icon "Cronograma.app" 200 190 --hide-extension "Cronograma.app" --window-size 800 400 --app-drop-link 600 185 cronograma-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg "$APP/Cronograma.app"
 
       - name: Upload unsigned macOS app
         if: env.UPLOAD_ARTIFACT == 'true'
