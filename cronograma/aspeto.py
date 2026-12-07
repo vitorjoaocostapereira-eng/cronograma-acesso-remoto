@@ -60,6 +60,19 @@ trocar(COMMON, """    case WindowType.Main:
       return name;""", """    case WindowType.Main:
       return isWindows ? name : 'Cronograma - Acesso Remoto App';""")
 
+# No Windows a barra de cima é desenhada pela app e só mostrava o ícone: mostrar também o nome.
+# (É só o texto desenhado; o título real da janela continua "Cronograma".)
+TABBAR = "flutter/lib/desktop/widgets/tabbar_widget.dart"
+trocar(TABBAR, """                            child: const Text(
+                              "RustDesk",
+                              style: TextStyle(fontSize: 13),""", """                            child: const Text(
+                              "Cronograma - Acesso Remoto App",
+                              style: TextStyle(fontSize: 13),""")
+trocar("flutter/lib/desktop/pages/desktop_tab_page.dart", """            body: DesktopTab(
+              controller: tabController,""", """            body: DesktopTab(
+              controller: tabController,
+              showTitle: true,""")
+
 # ---- Coluna da esquerda ----
 trocar(HOME, """        width: isIncomingOnly ? 280.0 : 200.0,
         color: Theme.of(context).colorScheme.background,""", """        width: isIncomingOnly ? 300.0 : 300.0,
