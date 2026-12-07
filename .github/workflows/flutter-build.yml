@@ -1232,6 +1232,10 @@ jobs:
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
           APP=./flutter/build/macos/Build/Products/Release
           mv "$APP/RustDesk.app" "$APP/Cronograma.app"
+          # O programa dentro da app tem de ter o mesmo nome da app: a instalação do serviço
+          # (LaunchAgent/LaunchDaemon) aponta para /Applications/Cronograma.app/Contents/MacOS/Cronograma.
+          mv "$APP/Cronograma.app/Contents/MacOS/RustDesk" "$APP/Cronograma.app/Contents/MacOS/Cronograma"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable Cronograma" "$APP/Cronograma.app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleName Cronograma" "$APP/Cronograma.app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Cronograma" "$APP/Cronograma.app/Contents/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Cronograma" "$APP/Cronograma.app/Contents/Info.plist"
           if [ -n "$CRONOGRAMA_MAC_P12" ]; then
