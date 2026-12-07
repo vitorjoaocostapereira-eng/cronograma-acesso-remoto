@@ -77,7 +77,7 @@ trocar("flutter/lib/desktop/pages/desktop_tab_page.dart", """            body: D
 trocar(HOME, """        width: isIncomingOnly ? 280.0 : 200.0,
         color: Theme.of(context).colorScheme.background,""", """        width: isIncomingOnly ? 300.0 : 300.0,
         color: Theme.of(context).brightness == Brightness.light
-            ? MyTheme.cronogramaSuave
+            ? Colors.white
             : Theme.of(context).colorScheme.background,""")
 # sem os traços laranja ao lado do ID e da palavra-passe (regra da Cronograma: sem traços decorativos)
 trocar(HOME, """          Container(
